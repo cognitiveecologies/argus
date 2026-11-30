@@ -1,0 +1,17 @@
+{
+  "name": "argus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One search across your notes and apps, by keyword and by meaning, and a short brief built from what it finds.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "argus": "node src/cli.js",
+    "serve": "node src/cli.js serve",
+    "index": "node src/cli.js index",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # No dependencies to install: Argus uses only Node's standard library.
+      - run: npm test
+      - name: Index the example notes
+        run: node src/cli.js index && node src/cli.js search "attention"

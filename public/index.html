@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argus</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1c2540">
+<style>
+:root {
+  --bg: #f5f2ea; --panel: #fffdf8; --ink: #1c2233; --soft: #5d6577; --line: #ddd6c6; --accent: #2c4a86; --accent-ink: #fff;
+  --gold: #a9781f; --wash: #ebe6d8; --mark: #fbe9a8; --danger: #a33a2c;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141826; --panel: #1c2233; --ink: #e9e6dc; --soft: #9aa2b6; --line: #333b52; --accent: #8fb0f0; --accent-ink: #10162a;
+    --gold: #e0b45c; --wash: #252c42; --mark: #6b5a1c; --danger: #ef8a7a; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 13px; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.quiet { border: 0; background: none; padding: 4px 6px; color: var(--soft); }
+button:disabled { opacity: .5; cursor: default; }
+header { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+.brand { display: flex; align-items: center; gap: 9px; font: 600 20px var(--serif); letter-spacing: .02em; }
+.brand svg { width: 30px; height: 30px; }
+nav { display: flex; gap: 4px; }
+nav button { border: 0; background: none; padding: 6px 12px; border-radius: 8px; color: var(--soft); }
+nav button.on { background: var(--wash); color: var(--ink); font-weight: 600; }
+.spacer { flex: 1; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 26px; max-width: 1280px; margin: 0 auto; padding: 22px 22px 120px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } aside { order: 2; } }
+aside h3, .label { font: 600 11px var(--sans); text-transform: uppercase; letter-spacing: .09em; color: var(--soft); margin: 0 0 8px; }
+aside section { margin-bottom: 24px; }
+.src { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13.5px; }
+.src span:last-child { color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.src.bad span:first-child { color: var(--danger); }
+.hist { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 6px; font-size: 13.5px; }
+.hist:hover { background: var(--wash); }
+.hist small { display: block; color: var(--soft); }
+.ask { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.ask textarea { width: 100%; min-height: 62px; resize: vertical; border: 0; outline: 0; background: none; color: inherit; font: 19px/1.4 var(--serif); }
+.row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.row label { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 13.5px; }
+.note { color: var(--soft); font-size: 13.5px; }
+.warn { background: var(--wash); border-left: 3px solid var(--gold); padding: 9px 12px; border-radius: 6px; font-size: 13.5px; margin: 12px 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 5px 3px 10px; border-radius: 99px; background: var(--wash); font-size: 13.5px; }
+.chip.core { background: var(--accent); color: var(--accent-ink); }
+.chip.related { border: 1px solid var(--accent); background: none; }
+.chip.cont { border: 1px dashed var(--gold); background: none; }
+.chip.sugg { border: 1px dashed var(--line); background: none; padding-right: 10px; cursor: pointer; }
+.chip.sugg:hover { border-color: var(--accent); }
+.chip i { font-style: normal; opacity: .65; font-size: 12px; }
+.chip button { border: 0; background: none; padding: 0 4px; color: inherit; opacity: .7; line-height: 1; }
+.add { display: flex; gap: 6px; margin-top: 4px; }
+.add input, .add select, select.plain { border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; background: var(--bg); }
+.add input { flex: 1; min-width: 120px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 6px; align-items: center; }
+.pill { padding: 4px 11px; border-radius: 99px; font-size: 13px; }
+.pill.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hit { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.hit input { margin-top: 5px; width: 16px; height: 16px; accent-color: var(--accent); }
+.meta { font-size: 12.5px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.badge { font-weight: 600; color: var(--ink); }
+.tier { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); }
+.tier.strong { border-color: var(--gold); color: var(--gold); }
+.voice { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--wash); }
+.priv { color: var(--danger); font-weight: 600; }
+.hit h4 { margin: 3px 0 2px; font: 600 15.5px var(--serif); }
+.body { font: 16px/1.6 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; }
+.body.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+.why { font-size: 12.5px; color: var(--soft); margin-top: 4px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 12px 22px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; z-index: 6; }
+.busy { display: flex; align-items: center; gap: 10px; padding: 26px 0; color: var(--soft); }
+.spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 0.8s linear infinite; }
+@keyframes s { to { transform: rotate(360deg); } }
+.doc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 30px 38px; font: 16.5px/1.65 var(--serif); }
+.doc h1 { font-size: 27px; line-height: 1.25; margin: 1.2em 0 .5em; } .doc h1:first-child { margin-top: 0; }
+.doc h2 { font-size: 21px; margin: 1.6em 0 .4em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.doc h3 { font-size: 17.5px; margin: 1.3em 0 .3em; }
+.doc blockquote { margin: .5em 0 1.2em; padding: 2px 0 2px 16px; border-left: 3px solid var(--line); white-space: pre-wrap; }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.doc a { color: var(--accent); text-decoration: none; }
+.doc p { margin: .6em 0; }
+.col { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 6px; }
+.col:hover, .col.on { background: var(--wash); }
+.col small { color: var(--soft); }
+.empty { color: var(--soft); padding: 40px 0; text-align: center; font: 17px var(--serif); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32C12 18 22 12 32 12s20 6 28 20c-8 14-18 20-28 20S12 46 4 32z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="10.5" fill="#a9781f"/><circle cx="32" cy="32" r="4.5" fill="currentColor"/></svg>
+    Argus
+  </div>
+  <nav>
+    <button data-view="search" class="on">Search</button>
+    <button data-view="browse">Read collections</button>
+    <button data-view="docs">Documents</button>
+  </nav>
+  <div class="spacer"></div>
+  <span class="note" id="total"></span>
+</header>
+
+<div class="layout">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<div class="bar" id="bar" hidden></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const api = async (url, body, method) => {
+  const r = await fetch(url, body !== undefined ? { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { method: method || 'GET' });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+};
+const when = (s) => (s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
+const VOICE = { mine: 'my words', condensed: 'condensed by Claude', reading: 'reading' };
+
+const S = { view: 'search', status: null, history: [], docs: [], search: null, plan: null, dirty: false, sel: new Set(), open: new Set(),
+  whole: true, fApp: 'all', fTier: 'all', topic: '', reading: false, smart: true, leaveOutPrivate: false, est: null, doc: null, browse: null, col: null, busyDoc: null };
+
+async function loadSide() {
+  [S.status, S.history, S.docs] = await Promise.all([api('/api/status'), api('/api/searches'), api('/api/dossiers')]);
+  renderSide();
+}
+
+function renderSide() {
+  const st = S.status;
+  if (!st) return;
+  const own = st.apps.reduce((n, a) => n + a.own, 0), rd = st.apps.reduce((n, a) => n + a.reading, 0);
+  $('#total').textContent = `${own.toLocaleString()} passages of yours · ${rd.toLocaleString()} of reading`;
+  const model = (key) => `<select class="plain" data-model="${key}">${st.models.map((m) => `<option ${st[key] === m ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
+  $('#side').innerHTML = `
+    <section><h3>What Argus can see</h3>
+      ${st.apps.map((a) => `<div class="src ${a.error ? 'bad' : ''}" title="${esc(a.error || '')}"><span>${esc(a.label)}</span><span>${a.error ? 'not found' : (a.own + a.reading).toLocaleString()}</span></div>`).join('')}
+      <div class="note" style="margin-top:8px">${!st.meaning.on ? `Search by meaning is off: ${esc(st.meaning.reason || '')}` : st.meaning.done < st.meaning.total ? `Learning meanings: ${st.meaning.done.toLocaleString()} of ${st.meaning.total.toLocaleString()} (your own words first)` : 'Search by meaning is ready.'}</div>
+      <button class="quiet" id="reindex" style="margin-top:6px;padding-left:0">Re-read everything</button>
+    </section>
+    <section><h3>Claude models</h3>
+      <div class="src"><span>Key terms</span>${model('termsModel')}</div>
+      <div class="src"><span>Summary</span>${model('dossierModel')}</div>
+    </section>
+    <section><h3>Past searches</h3>
+      ${S.history.length ? S.history.slice(0, 14).map((h) => `<button class="hist" data-search="${h.id}">${esc(h.topic.slice(0, 70))}<small>${when(h.created_at)}</small></button>`).join('') : '<div class="note">None yet.</div>'}
+    </section>`;
+  $('#reindex').onclick = async (e) => { e.target.textContent = 'Reading…'; await api('/api/reindex', {}); await loadSide(); };
+  for (const sel of document.querySelectorAll('[data-model]')) sel.onchange = async () => { Object.assign(S.status, await api('/api/config', { [sel.dataset.model]: sel.value })); };
+  for (const b of document.querySelectorAll('[data-search]')) b.onclick = () => openSearch(Number(b.dataset.search));
+}
+
+/* ---------- search ---------- */
+function setView(v) {
+  S.view = v;
+  for (const b of document.querySelectorAll('nav button')) b.classList.toggle('on', b.dataset.view === v);
+  render();
+}
+
+async function startSearch() {
+  const topic = $('#topic').value.trim();
+  if (!topic) return;
+  S.topic = topic;
+  S.search = { status: 'running', step: 'Starting', topic };
+  S.doc = null;
+  render();
+  try {
+    const { id } = await api('/api/search', { topic, reading: S.reading, smart: S.smart });
+    poll(id);
+  } catch (e) { S.search = { status: 'error', error: e.message, topic }; render(); }
+}
+
+async function poll(id) {
+  const s = await api(`/api/search/${id}`);
+  if (s.status === 'done' || s.status === 'error') { adopt(s); loadSide(); return; }
+  S.search = s; render();
+  setTimeout(() => poll(id), 900);
+}
+
+function adopt(s) {
+  S.search = s; S.topic = s.topic; S.reading = !!s.reading;
+  S.plan = s.plan ? JSON.parse(JSON.stringify(s.plan)) : null;
+  S.dirty = false; S.fApp = 'all'; S.fTier = 'all'; S.open = new Set(); S.est = null;
+  S.sel = new Set((s.results || []).filter((r) => r.tier !== 'maybe').map((r) => r.id));
+  render();
+  refreshEstimate();
+}
+
+async function openSearch(id) { S.view = 'search'; S.doc = null; adopt(await api(`/api/search/${id}`)); setView('search'); }
+
+async function rerun() {
+  const s = await api(`/api/search/${S.search.id}/rerun`, { plan: S.plan, reading: S.reading });
+  adopt(s);
+}
+
+let estTimer = null;
+function refreshEstimate() {
+  clearTimeout(estTimer);
+  if (!S.search?.id || !S.sel.size) { S.est = null; renderBar(); return; }
+  estTimer = setTimeout(async () => {
+    S.est = await api(`/api/search/${S.search.id}/estimate`, { ids: [...S.sel], leaveOutPrivate: S.leaveOutPrivate, whole: S.whole });
+    renderBar();
+  }, 250);
+}
+
+function highlight(text, terms) {
+  const ws = [...new Set(terms.flatMap((t) => t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => w.length > 3))];
+  let h = esc(text);
+  if (!ws.length) return h;
+  const stem = (w) => w.replace(/(ing|ed|es|s|ity|ism|ist|al|ic)$/,'');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(${ws.map((w) => stem(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter((w) => w.length > 2).join('|')})[\\p{L}]*`, 'giu');
+  try { h = h.replace(re, (m) => `<mark>${m}</mark>`); } catch {}
+  return h;
+}
+
+function visible() {
+  return (S.search?.results || []).filter((r) => (S.fApp === 'all' || (S.fApp === 'reading' ? r.voice === 'reading' : r.app === S.fApp && r.voice !== 'reading'))
+    && (S.fTier === 'all' || r.tier === S.fTier));
+}
+
+function renderSearch() {
+  const s = S.search;
+  let h = `<div class="ask">
+      <textarea id="topic" placeholder="What do you want everything on? e.g. how paying attention to small things changes what I notice">${esc(S.topic)}</textarea>
+      <div class="row">
+        <button class="primary" id="go">Search everything</button>
+        <label><input type="checkbox" id="smart" ${S.smart ? 'checked' : ''}> Let Claude come up with key terms</label>
+        <label><input type="checkbox" id="reading" ${S.reading ? 'checked' : ''}> Include reading material</label>
+      </div>
+    </div>`;
+
+  if (!s) h += `<div class="empty">One search across ${S.status?.apps?.length ? esc(S.status.apps.map((a) => a.label).join(', ')) : 'your sources (set them in argus.sources.json)'}.<br>The search runs on this computer. Claude is used once for key terms and once for the summary.</div>`;
+  else if (s.status === 'running' || s.status === 'queued') h += `<div class="busy"><div class="spin"></div>${esc(s.step || 'Working')}… <button class="quiet" id="stop">Stop</button></div>`;
+  else if (s.status === 'error') h += `<div class="warn">${esc(s.error)}</div>`;
+  else {
+    const p = S.plan, stats = new Map((s.termStats || []).map((t) => [t.term, t.hits]));
+    const chip = (t, tier) => `<span class="chip ${tier}">${esc(t)} <i>${stats.has(t) ? stats.get(t) : ''}</i><button data-rm="${tier}" data-t="${esc(t)}" title="Remove">×</button></span>`;
+    if (s.error) h += `<div class="warn">${esc(s.error)}</div>`;
+    h += `<div class="card">
+      ${p.angle ? `<div class="note" style="margin-bottom:10px">${esc(p.angle)}</div>` : ''}
+      <div class="label">Key terms <span style="text-transform:none;letter-spacing:0;font-weight:400">· solid = core, outlined = related, grey = loose · the number is how many passages each found</span></div>
+      <div class="chips">${p.core.map((t) => chip(t, 'core')).join('')}${p.related.map((t) => chip(t, 'related')).join('')}${p.broad.map((t) => chip(t, 'broad')).join('')}</div>
+      ${s.containers?.length ? `<div class="label">Collections pulled in whole</div><div class="chips">${s.containers.filter((c) => p.containers.includes(c.id)).map((c) => `<span class="chip cont">${esc(c.appLabel)} · ${esc(c.name)} <i>${c.n}</i><button data-rmc="${c.id}" title="Remove">×</button></span>`).join('')}</div>` : ''}
+      ${s.suggestions?.length ? `<div class="label">Words that keep turning up in the best passages <span style="text-transform:none;letter-spacing:0;font-weight:400">· click to add</span></div><div class="chips">${s.suggestions.filter((x) => ![...p.core, ...p.related, ...p.broad].includes(x.term)).map((x) => `<span class="chip sugg" data-sugg="${esc(x.term)}">+ ${esc(x.term)}</span>`).join('')}</div>` : ''}
+      ${p.probes?.length ? `<details style="margin:0 0 12px"><summary class="label" style="cursor:pointer">Also searched by meaning for thoughts like these (${p.probes.length})</summary>${p.probes.map((x) => `<div class="note" style="font:15px/1.5 var(--serif);margin:4px 0">“${esc(x)}”</div>`).join('')}</details>` : ''}
+      <div class="add"><input id="newterm" placeholder="Add a term or phrase of your own"><select id="newtier"><option value="core">core</option><option value="related" selected>related</option><option value="broad">loose</option></select><button id="addterm">Add</button>
+        <button class="primary" id="rerun" ${S.dirty ? '' : 'disabled'}>Search again</button></div>
+      <div class="note" style="margin-top:8px">Changing terms and searching again is free: it doesn't call Claude.${s.usage ? ` Key terms used ${(s.usage.input_tokens + s.usage.output_tokens).toLocaleString()} tokens (${esc(s.usage.model)}).` : ''}</div>
+    </div>`;
+
+    const res = s.results || [];
+    const apps = [...new Set(res.filter((r) => r.voice !== 'reading').map((r) => r.app))];
+    const count = (f) => res.filter(f).length;
+    const pill = (key, val, label, n) => `<button class="pill ${S[key] === val ? 'on' : ''}" data-f="${key}" data-v="${val}">${esc(label)} ${n}</button>`;
+    h += `<div class="filters">${pill('fApp', 'all', 'Everything', res.length)}${apps.map((a) => pill('fApp', a, res.find((r) => r.app === a).appLabel, count((r) => r.app === a && r.voice !== 'reading'))).join('')}${count((r) => r.voice === 'reading') ? pill('fApp', 'reading', 'Reading', count((r) => r.voice === 'reading')) : ''}</div>
+      <div class="filters" style="margin-top:0">${pill('fTier', 'all', 'Any strength', '')}${['strong', 'likely', 'maybe'].map((t) => pill('fTier', t, t, count((r) => r.tier === t))).join('')}
+        <span class="spacer"></span><button class="quiet" id="selall">Select shown</button><button class="quiet" id="selnone">Unselect shown</button></div>`;
+    const vis = visible();
+    if (!vis.length) h += `<div class="empty">Nothing matched. Try adding a term of your own above.</div>`;
+    const terms = [...p.core, ...p.related, ...p.broad];
+    h += vis.map((r) => `<div class="hit">
+        <input type="checkbox" data-id="${r.id}" ${S.sel.has(r.id) ? 'checked' : ''}>
+        <div>
+          <div class="meta"><span class="badge">${esc(r.appLabel)}</span><span>${esc(r.kind)}</span>${r.place ? `<span>${esc(r.place)}</span>` : ''}${r.author ? `<span>${esc(r.author)}</span>` : ''}${r.date ? `<span>${esc(r.date)}</span>` : ''}
+            <span class="tier ${r.tier}">${r.tier}</span><span class="voice">${VOICE[r.voice]}</span>${r.private ? '<span class="priv">private</span>' : ''}${r.alsoIn?.length ? `<span>also in ${esc(r.alsoIn.join(', '))}</span>` : ''}</div>
+          ${r.title ? `<h4>${esc(r.title)}</h4>` : ''}
+          <div class="body ${S.open.has(r.id) ? '' : 'clamp'}" data-open="${r.id}">${highlight(r.text, terms)}</div>
+          <div class="why">${esc([r.terms.length ? `matched: ${r.terms.slice(0, 8).join(', ')}` : '', ...r.reasons].filter(Boolean).join(' · '))}</div>
+        </div></div>`).join('');
+  }
+  $('#main').innerHTML = h;
+
+  $('#go').onclick = startSearch;
+  $('#topic').onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) startSearch(); };
+  $('#topic').oninput = (e) => { S.topic = e.target.value; };
+  $('#smart').onchange = (e) => { S.smart = e.target.checked; };
+  $('#reading').onchange = (e) => { S.reading = e.target.checked; if (S.plan && s?.status === 'done') { S.dirty = true; rerun(); } };
+  if ($('#stop')) $('#stop').onclick = () => api(`/api/search/${s.id}/stop`, {});
+  const touch = () => { S.dirty = true; renderSearch(); renderBar(); };
+  for (const b of document.querySelectorAll('[data-rm]')) b.onclick = () => { S.plan[b.dataset.rm] = S.plan[b.dataset.rm].filter((t) => t !== b.dataset.t); touch(); };
+  for (const b of document.querySelectorAll('[data-rmc]')) b.onclick = () => { S.plan.containers = S.plan.containers.filter((c) => c !== Number(b.dataset.rmc)); touch(); };
+  for (const b of document.querySelectorAll('[data-sugg]')) b.onclick = () => { S.plan.related.push(b.dataset.sugg); touch(); };
+  const add = () => { const v = $('#newterm').value.trim(); if (!v) return; S.plan[$('#newtier').value].push(v); touch(); $('#newterm').focus(); };
+  if ($('#addterm')) { $('#addterm').onclick = add; $('#newterm').onkeydown = (e) => { if (e.key === 'Enter') add(); }; $('#rerun').onclick = rerun; }
+  for (const b of document.querySelectorAll('[data-f]')) b.onclick = () => { S[b.dataset.f] = b.dataset.v; renderSearch(); };
+  for (const c of document.querySelectorAll('.hit input')) c.onchange = () => { const id = Number(c.dataset.id); c.checked ? S.sel.add(id) : S.sel.delete(id); refreshEstimate(); renderBar(); };
+  for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => { const id = Number(b.dataset.open); S.open.has(id) ? S.open.delete(id) : S.open.add(id); b.classList.toggle('clamp'); };
+  if ($('#selall')) {
+    $('#selall').onclick = () => { for (const r of visible()) S.sel.add(r.id); renderSearch(); refreshEstimate(); };
+    $('#selnone').onclick = () => { for (const r of visible()) S.sel.delete(r.id); renderSearch(); refreshEstimate(); };
+  }
+}
+
+function renderBar() {
+  const bar = $('#bar');
+  const s = S.search;
+  if (S.view !== 'search' || S.doc || !s || s.status !== 'done' || !(s.results || []).length) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const hasPriv = (s.results || []).some((r) => r.private && S.sel.has(r.id));
+  if (S.busyDoc) { bar.innerHTML = `<div class="spin"></div><span>${esc(S.busyDoc.msg)}</span><span class="spacer"></span><button id="stopdoc">Stop</button>`; $('#stopdoc').onclick = () => api(`/api/dossier/${S.busyDoc.id}/stop`, {}); return; }
+  bar.innerHTML = `<strong>${S.sel.size} passages chosen</strong>
+    <span class="note">${S.est ? `Claude reads all ${S.est.own} of your own-words passages${S.est.otherTotal ? ` and a sample of ${S.est.sampled} of ${S.est.otherTotal} summaries and other people's words` : ''}: about ${S.est.inputTokens.toLocaleString()} tokens in, around ${S.est.outputTokens.toLocaleString()} out${S.est.trimmed ? ' (very long passages shortened)' : ''}` : ''}</span>
+    ${S.status?.wholeApps?.length ? `<label class="note"><input type="checkbox" id="whole" ${S.whole ? 'checked' : ''}> Also read everything of yours in ${esc(S.status.wholeApps.join(', '))}</label>` : ''}
+    ${hasPriv ? `<label class="note"><input type="checkbox" id="lop" ${S.leaveOutPrivate ? 'checked' : ''}> Leave out private-marked passages</label>` : ''}
+    <span class="spacer"></span>
+    <button id="plain" ${S.sel.size ? '' : 'disabled'} title="No Claude call: just the best quotes">Best quotes only</button>
+    <button class="primary" id="build" ${S.sel.size && !S.dirty ? '' : 'disabled'}>Write the brief</button>`;
+  if ($('#whole')) $('#whole').onchange = (e) => { S.whole = e.target.checked; refreshEstimate(); };
+  if ($('#lop')) $('#lop').onchange = (e) => { S.leaveOutPrivate = e.target.checked; refreshEstimate(); };
+  $('#build').onclick = () => build(true);
+  $('#plain').onclick = () => build(false);
+}
+
+async function build(synthesize) {
+  try {
+    const { id } = await api('/api/dossier', { searchId: S.search.id, ids: [...S.sel], leaveOutPrivate: S.leaveOutPrivate, whole: S.whole, synthesize });
+    S.busyDoc = { id, msg: synthesize ? 'Claude is reading the passages and writing the summary. This can take a few minutes' : 'Putting the document together' };
+    renderBar();
+    const tick = async () => {
+      const d = await api(`/api/dossier/${id}`);
+      if (d.status === 'done') { S.busyDoc = null; S.doc = d; loadSide(); render(); window.scrollTo(0, 0); }
+      else if (d.status === 'error') { S.busyDoc = null; renderBar(); alert(d.error); }
+      else setTimeout(tick, 1200);
+    };
+    tick();
+  } catch (e) { alert(e.message); }
+}
+
+/* ---------- document ---------- */
+function md(src) {
+  const inline = (t) => esc(t)
+    .replace(/\*\*\[(\d+)\]\*\*/g, '<strong id="p$1">[$1]</strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[\s(])_(.+?)_(?=[\s).,;:&]|$)/g, '$1<em>$2</em>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, list) => `[${list.split(/\s*,\s*/).map((n) => `<a href="#p${n}">${n}</a>`).join(', ')}]`);
+  const out = [];
+  let para = [], quote = [], list = [];
+  const flush = () => {
+    if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; }
+    if (quote.length) { out.push(`<blockquote>${quote.map(inline).join('\n')}</blockquote>`); quote = []; }
+    if (list.length) { out.push(`<ul>${list.map((l) => `<li>${inline(l)}</li>`).join('')}</ul>`); list = []; }
+  };
+  for (const line of src.split('\n')) {
+    let m;
+    if ((m = line.match(/^(#{1,3})\s+(.*)/))) { flush(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); }
+    else if (/^---+\s*$/.test(line)) { flush(); out.push('<hr>'); }
+    else if ((m = line.match(/^>\s?(.*)/))) { if (para.length || list.length) flush(); quote.push(m[1]); }
+    else if ((m = line.match(/^\s*(?:[-*]|\d+\.)\s+(.*)/))) { if (para.length || quote.length) flush(); list.push(m[1]); }
+    else if (!line.trim()) flush();
+    else { if (quote.length || list.length) flush(); para.push(line.replace(/\s\s$/, '<br>')); }
+  }
+  flush();
+  return out.join('\n').replace(/&lt;br&gt;/g, '<br>');
+}
+
+function renderDoc(d, back) {
+  $('#main').innerHTML = `<div class="row" style="margin-bottom:14px">
+      <button id="back">← ${back}</button><span class="spacer"></span>
+      <span class="note">${d.passage_count} passages${d.usage ? ` · ${(d.usage.input_tokens + d.usage.output_tokens).toLocaleString()} tokens (${esc(d.usage.model)})` : ' · no Claude call'}${d.file ? ` · saved as ${esc(d.file)}` : ''}</span>
+      <button id="copy">Copy for Claude</button><a href="/api/dossier/${d.id}/download"><button>Download .md</button></a>
+    </div><div class="doc">${md(d.markdown)}</div>`;
+  $('#back').onclick = () => { S.doc = null; render(); };
+  $('#copy').onclick = async (e) => { await navigator.clipboard.writeText(d.markdown); e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy for Claude'), 1500); };
+}
+
+function renderDocs() {
+  if (S.doc) return renderDoc(S.doc, 'All documents');
+  $('#main').innerHTML = `<div class="label">Summary documents</div>` + (S.docs.length
+    ? S.docs.map((d) => `<button class="col" data-doc="${d.id}"><strong>${esc(d.title)}</strong><br><small>${d.passage_count} passages · ${when(d.created_at)}</small></button>`).join('')
+    : `<div class="empty">No documents yet. Run a search, choose passages, and write one.</div>`);
+  for (const b of document.querySelectorAll('[data-doc]')) b.onclick = async () => { S.doc = await api(`/api/dossier/${b.dataset.doc}`); render(); window.scrollTo(0, 0); };
+}
+
+/* ---------- browse ---------- */
+async function renderBrowse() {
+  if (!S.browse) { $('#main').innerHTML = '<div class="busy"><div class="spin"></div>Loading…</div>'; S.browse = await api('/api/browse'); }
+  if (S.col) {
+    const c = S.col;
+    $('#main').innerHTML = `<button id="back">← All collections</button>
+      <h2 style="font:600 24px var(--serif);margin:16px 0 4px">${esc(c.name)}</h2>
+      <div class="note">${esc(c.appLabel)} · ${esc(c.kind)} · ${c.items.length} passages</div>
+      ${c.description ? `<p style="font:16px/1.6 var(--serif)">${esc(c.description)}</p>` : ''}
+      ${c.items.map((r) => `<div class="hit" style="grid-template-columns:1fr"><div>
+        <div class="meta"><span>${esc(r.kind)}</span>${r.author ? `<span>${esc(r.author)}</span>` : ''}${r.date ? `<span>${esc(r.date)}</span>` : ''}<span class="voice">${VOICE[r.voice]}</span></div>
+        ${r.title ? `<h4>${esc(r.title)}</h4>` : ''}<div class="body">${esc(r.text)}</div></div></div>`).join('')}`;
+    $('#back').onclick = () => { S.col = null; render(); };
+    return;
+  }
+  const apps = [...new Set(S.browse.map((c) => c.appLabel))];
+  $('#main').innerHTML = `<div class="note" style="margin-bottom:14px">Every named collection Argus can see: webs, sections, pockets, chapters, classes, canvases. Open one to read it whole.</div>` +
+    apps.map((a) => `<div class="card"><div class="label">${esc(a)}</div>${S.browse.filter((c) => c.appLabel === a).map((c) =>
+      `<button class="col" data-col="${c.id}">${esc(c.name)} <small>· ${esc(c.kind)} · ${c.n}</small></button>`).join('')}</div>`).join('');
+  for (const b of document.querySelectorAll('[data-col]')) b.onclick = async () => { S.col = await api(`/api/container/${b.dataset.col}`); render(); window.scrollTo(0, 0); };
+}
+
+function render() {
+  if (S.view === 'search') S.doc ? renderDoc(S.doc, 'Back to results') : renderSearch();
+  else if (S.view === 'docs') renderDocs();
+  else renderBrowse();
+  renderBar();
+}
+
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => { S.doc = null; S.col = null; setView(b.dataset.view); };
+render();
+loadSide();
+// While the meaning index is still being built, keep the count in the sidebar moving.
+setInterval(() => { if (S.status?.meaning?.on && S.status.meaning.done < S.status.meaning.total) loadSide(); }, 8000);
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "//": "Copy to argus.sources.json (gitignored) and edit. Paths are relative to this file; ~ is your home folder. Sources whose file or folder doesn't exist are skipped and shown as missing. The app paths below assume the companion repos are cloned next to this one.",
+  "sources": [
+    { "id": "notes", "label": "Example notes", "adapter": "markdown", "dir": "./examples/notes", "voice": "mine" },
+
+    { "id": "pocket", "adapter": "pocket", "file": "../pocket/data/pocket.db" },
+    { "id": "connections", "adapter": "connections", "file": "../connections/data/connections.db" },
+    { "id": "porch", "adapter": "porch", "file": "../porch/data/todo.db" },
+    { "id": "resurface", "adapter": "resurface", "file": "../resurface/data/resurface.db" },
+    { "id": "mindgarden", "adapter": "mindgarden", "file": "../mindgarden/data/mind-garden.db" },
+    { "id": "worldbuilder", "adapter": "worldbuilder", "file": "../worldbuilder/data/world.db" },
+    { "id": "tracks", "adapter": "tracks", "file": "../tracks/data/tracks.db" },
+    { "id": "appception", "adapter": "appception", "file": "../appception/data/appception.db" },
+    { "id": "portfolio", "adapter": "portfolio", "file": "../portfolio/data/portfolio.db" },
+
+    {
+      "id": "vault", "label": "Obsidian vault", "adapter": "markdown", "enabled": false,
+      "dir": "~/Documents/My Vault", "voice": "mine", "skip": ["Templates", "Attachments"]
+    },
+    {
+      "id": "highlights", "label": "Book highlights", "adapter": "sql", "enabled": false,
+      "file": "~/path/to/highlights.db",
+      "items": [
+        { "kind": "highlight", "voice": "reading",
+          "sql": "SELECT id AS ref, text, book AS title, author, created_at AS date FROM highlights" }
+      ]
+    },
+    {
+      "id": "my-app", "label": "My own app", "adapter": "./adapters/example-adapter.js", "enabled": false,
+      "file": "~/path/to/my-app.db"
+    }
+  ]
+}
